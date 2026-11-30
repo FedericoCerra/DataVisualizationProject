@@ -37,11 +37,11 @@ const sectorNames = {
 // ============================================================
 // COLORS
 // ============================================================
-const blue = "#2a78d6";
-const orange = "#eb6834";
-const lightBlue = "#86b6ef";
-const darkBlue = "#104281";
-const grey = "#d3d1cb";
+const mainColor = "#2a9d8f";      // teal: main bars
+const highlightColor = "#e9c46a"; // gold: EU-27 average
+const lightColor = "#a8dadc";     // light teal
+const darkColor = "#1b5e57";      // dark teal
+const greyColor = "#d9d9d9";      // "no AI" / empty
 
 // ============================================================
 // LOAD THE CSV FILES, THEN DRAW THE CHARTS
@@ -185,7 +185,7 @@ function drawBarChart(data) {
     .attr("y", d => y(d.country))
     .attr("width", d => x(d.value))
     .attr("height", y.bandwidth())
-    .attr("fill", d => d.country === "EU-27" ? orange : blue)
+    .attr("fill", d => d.country === "EU-27" ? highlightColor : mainColor)
     .on("mousemove", (event, d) => showTooltip(event, `<b>${d.country}</b><br>${d.value.toFixed(1)}% of enterprises use AI`))
     .on("mouseout", hideTooltip);
 
@@ -208,7 +208,7 @@ function drawGroupedBarChart(data) {
   const height = 400 - margin.top - margin.bottom;
 
   const sizes = ["small", "medium", "large"];
-  const color = d3.scaleOrdinal().domain(sizes).range([lightBlue, blue, darkBlue]);
+  const color = d3.scaleOrdinal().domain(sizes).range([lightColor, mainColor, darkColor]);
   const sizeNames = { small: "Small (10–49)", medium: "Medium (50–249)", large: "Large (250+)" };
 
   const svg = d3.select("#grouped-chart")
@@ -240,7 +240,7 @@ function drawGroupedBarChart(data) {
     .on("mousemove", (event, d) => showTooltip(event, `<b>${d.country}</b><br>${sizeNames[d.size]}: ${d.value.toFixed(1)}%`))
     .on("mouseout", hideTooltip);
 
-  makeLegend("#grouped-legend", sizes.map(s => sizeNames[s] + " employees"), [lightBlue, blue, darkBlue]);
+  makeLegend("#grouped-legend", sizes.map(s => sizeNames[s] + " employees"), [lightColor, mainColor, darkColor]);
 }
 
 // ============================================================
@@ -259,7 +259,7 @@ function drawHeatmap(cells, countries, sectors) {
 
   const x = d3.scaleBand().domain(sectors).range([0, width]).padding(0.05);
   const y = d3.scaleBand().domain(countries).range([0, height]).padding(0.05);
-  const color = d3.scaleSequential(d3.interpolateBlues).domain([0, 90]);
+  const color = d3.scaleSequential(d3.interpolateYlGnBu).domain([0, 90]);
 
   svg.append("g").call(d3.axisLeft(y).tickSize(0));
   svg.append("g").call(d3.axisTop(x).tickSize(0))
@@ -300,7 +300,7 @@ function drawStackedChart(data) {
 
   const keys = ["none", "one", "two", "three"];
   const labels = ["No AI", "1 technology", "2 technologies", "3 or more"];
-  const colors = [grey, lightBlue, blue, darkBlue];
+  const colors = [greyColor, lightColor, mainColor, darkColor];
   const color = d3.scaleOrdinal().domain(keys).range(colors);
 
   const svg = d3.select("#stacked-chart")
@@ -357,7 +357,7 @@ function drawWaffleChart(data) {
       .attr("width", cellSize)
       .attr("height", cellSize)
       .attr("rx", 2)
-      .attr("fill", i => i < filled ? blue : grey)
+      .attr("fill", i => i < filled ? mainColor : greyColor)
       .on("mousemove", event => showTooltip(event, `<b>${d.year}</b><br>about ${filled} out of 100 enterprises use AI`))
       .on("mouseout", hideTooltip);
 
@@ -365,7 +365,7 @@ function drawWaffleChart(data) {
     box.append("p").text(d.year);
   });
 
-  makeLegend("#waffle-legend", ["Uses AI", "Does not use AI"], [blue, grey]);
+  makeLegend("#waffle-legend", ["Uses AI", "Does not use AI"], [mainColor, greyColor]);
 }
 
 // ============================================================
@@ -378,7 +378,7 @@ function drawBarriersChart(data) {
 
   const keys = ["italy", "eu"];
   const names = { italy: "Italy", eu: "EU-27" };
-  const color = d3.scaleOrdinal().domain(keys).range([blue, orange]);
+  const color = d3.scaleOrdinal().domain(keys).range([mainColor, highlightColor]);
 
   const svg = d3.select("#barriers-chart")
     .append("svg")
@@ -417,7 +417,7 @@ function drawBarriersChart(data) {
     .attr("y", d => y1(d.key) + y1.bandwidth() / 2 + 4)
     .text(d => Math.round(d.value));
 
-  makeLegend("#barriers-legend", ["Italy", "EU-27"], [blue, orange]);
+  makeLegend("#barriers-legend", ["Italy", "EU-27"], [mainColor, highlightColor]);
 }
 
 // ============================================================
