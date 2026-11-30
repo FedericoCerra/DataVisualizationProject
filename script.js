@@ -37,11 +37,11 @@ const sectorNames = {
 // ============================================================
 // COLORS
 // ============================================================
-const mainColor = "#2a9d8f";      // teal: main bars
-const highlightColor = "#e9c46a"; // gold: EU-27 average
-const lightColor = "#a8dadc";     // light teal
-const darkColor = "#1b5e57";      // dark teal
-const greyColor = "#d9d9d9";      // "no AI" / empty
+const mainColor = "#3274b8";      // blue: main bars
+const highlightColor = "#f28e2b"; // orange: EU-27 average
+const lightColor = "#9ecae1";     // light blue
+const darkColor = "#08519c";      // dark blue
+const greyColor = "#cccccc";      // "no AI" / empty
 
 // ============================================================
 // LOAD THE CSV FILES, THEN DRAW THE CHARTS
@@ -259,7 +259,7 @@ function drawHeatmap(cells, countries, sectors) {
 
   const x = d3.scaleBand().domain(sectors).range([0, width]).padding(0.05);
   const y = d3.scaleBand().domain(countries).range([0, height]).padding(0.05);
-  const color = d3.scaleSequential(d3.interpolateYlGnBu).domain([0, 90]);
+  const color = d3.scaleSequential(d3.interpolateBlues).domain([0, 90]);
 
   svg.append("g").call(d3.axisLeft(y).tickSize(0));
   svg.append("g").call(d3.axisTop(x).tickSize(0))
