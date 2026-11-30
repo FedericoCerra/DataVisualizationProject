@@ -70,7 +70,6 @@ html {
 #navbar .nav-italy {
   background-color: #009246;
   color: white;
-  margin-left: auto;
 }
 
 #navbar .nav-italy:hover {
@@ -167,15 +166,9 @@ h2 {
 /* ---------- Italy section (full-width band) ---------- */
 #italy {
   background-color: #eaf5ee;
-  padding-top: 0;
+  padding-top: 30px;
   padding-bottom: 20px;
   margin-top: 20px;
-}
-
-.flag-stripe {
-  height: 8px;
-  background: linear-gradient(to right, #009246 33.3%, white 33.3%, white 66.6%, #ce2b37 66.6%);
-  margin-bottom: 30px;
 }
 
 .badge {
@@ -194,10 +187,6 @@ h2 {
 #italy h2 {
   color: #00703a;
   font-size: 30px;
-}
-
-#italy .chart-box {
-  border-left: 5px solid #009246;
 }
 
 /* key figures (Italy section) */
