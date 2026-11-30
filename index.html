@@ -17,6 +17,18 @@
     </div>
   </header>
 
+  <!-- NAVIGATION -->
+  <nav id="navbar">
+    <div class="container">
+      <a href="#introduction">Introduction</a>
+      <a href="#countries">Countries</a>
+      <a href="#company-size">Company size</a>
+      <a href="#sectors">Sectors</a>
+      <a href="#over-time">Over time</a>
+      <a href="#italy" class="nav-italy">Focus on Italy</a>
+    </div>
+  </nav>
+
   <div class="container">
 
     <!-- SECTION 1: INTRODUCTION -->
@@ -51,7 +63,7 @@
       </p>
 
       <!-- Chart 1: bar chart -->
-      <div class="chart-box">
+      <div class="chart-box" id="countries">
         <h3>Northern Europe leads, the East and South are behind</h3>
         <p class="chart-description">Enterprises using AI by country, 2025 (%). The orange bar is the EU-27 average.</p>
         <div id="bar-chart"></div>
@@ -59,7 +71,7 @@
       </div>
 
       <!-- Chart 2: grouped bar chart -->
-      <div class="chart-box">
+      <div class="chart-box" id="company-size">
         <h3>Bigger companies use AI much more</h3>
         <p class="chart-description">Enterprises using AI by company size, selected countries, 2025 (%)</p>
         <div id="grouped-legend"></div>
@@ -68,7 +80,7 @@
       </div>
 
       <!-- Chart 3: heatmap -->
-      <div class="chart-box">
+      <div class="chart-box" id="sectors">
         <h3>Information &amp; communication is ahead in every country</h3>
         <p class="chart-description">Enterprises using AI by country and sector, 2025 (%). Darker = higher.</p>
         <div id="heatmap"></div>
@@ -84,7 +96,7 @@
       </div>
 
       <!-- Chart 5: waffle chart -->
-      <div class="chart-box">
+      <div class="chart-box" id="over-time">
         <h3>From 8 to 20 companies out of 100 in four years</h3>
         <p class="chart-description">Out of 100 EU enterprises, how many use at least one AI technology</p>
         <div id="waffle-legend"></div>
@@ -93,8 +105,13 @@
       </div>
     </section>
 
-    <!-- SECTION 3: FOCUS ON ITALY -->
-    <section id="italy">
+  </div>
+
+  <!-- SECTION 3: FOCUS ON ITALY (full-width band) -->
+  <section id="italy">
+    <div class="flag-stripe"></div>
+    <div class="container">
+      <p class="badge">Focus</p>
       <h2>3. Focus on Italy</h2>
       <p class="section-subtitle">Why are Italian companies behind the EU average?</p>
       <p>
@@ -139,9 +156,8 @@
           concerns are less frequent. An enterprise can give more than one reason, so the percentages do not add up to 100.
         </p>
       </div>
-    </section>
-
-  </div>
+    </div>
+  </section>
 
   <!-- FOOTER -->
   <footer>
