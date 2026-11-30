@@ -63,13 +63,13 @@ html {
 
 #navbar .nav-italy {
   font-weight: bold;
-  background-color: #f28e2b; /* same orange as the highlight in the charts */
+  background-color: white; /* inverted colors so it stands out in the menu */
   color: #16304f;
   margin-left: 8px;
 }
 
 #navbar .nav-italy:hover {
-  background-color: #f5a252;
+  background-color: #c9d6ea;
 }
 
 /* ---------- sections ---------- */
@@ -162,7 +162,7 @@ h2 {
 /* ---------- Italy section (full-width band) ---------- */
 #italy {
   background-color: #eef3f9;
-  border-top: 5px solid #f28e2b;
+  border-top: 5px solid #1f3b63;
   margin-top: 20px;
 }
 
