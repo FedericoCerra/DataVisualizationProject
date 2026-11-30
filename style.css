@@ -45,6 +45,7 @@ html {
 
 #navbar .container {
   display: flex;
+  align-items: center;
   overflow-x: auto; /* scroll sideways on small screens */
 }
 
@@ -63,13 +64,16 @@ html {
 
 #navbar .nav-italy {
   font-weight: bold;
-  background-color: white; /* inverted colors so it stands out in the menu */
-  color: #16304f;
+  border: 2px solid white; /* oval outline around the text */
+  border-radius: 20px;
+  padding: 4px 14px;
   margin-left: 8px;
 }
 
 #navbar .nav-italy:hover {
-  background-color: #c9d6ea;
+  background-color: white;
+  color: #16304f;
+  text-decoration: none;
 }
 
 /* ---------- sections ---------- */
