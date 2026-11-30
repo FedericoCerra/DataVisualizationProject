@@ -286,7 +286,7 @@ function drawHeatmap(cells, countries, sectors) {
     .attr("x", d => x(d.sector) + x.bandwidth() / 2)
     .attr("y", d => y(d.country) + y.bandwidth() / 2 + 4)
     .attr("text-anchor", "middle")
-    .attr("fill", d => d.value > 45 ? "white" : "black")
+    .attr("fill", d => textColorOn(color(d.value))) // black or white, whichever is more readable
     .text(d => Math.round(d.value));
 }
 
@@ -418,6 +418,30 @@ function drawBarriersChart(data) {
     .text(d => Math.round(d.value));
 
   makeLegend("#barriers-legend", ["Italy", "EU-27"], [mainColor, highlightColor]);
+}
+
+// ============================================================
+// TEXT COLOR HELPER (WCAG contrast)
+// returns black or white, whichever has the higher contrast
+// with the background color (so labels are always readable)
+// ============================================================
+function luminance(colorString) {
+  const c = d3.rgb(colorString);
+  const channels = [c.r, c.g, c.b].map(v => {
+    v = v / 255;
+    return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+}
+
+function contrastRatio(color1, color2) {
+  const l1 = luminance(color1);
+  const l2 = luminance(color2);
+  return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+}
+
+function textColorOn(background) {
+  return contrastRatio(background, "black") >= contrastRatio(background, "white") ? "black" : "white";
 }
 
 // ============================================================
