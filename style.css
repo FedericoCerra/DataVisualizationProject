@@ -135,6 +135,15 @@ h2 {
   vertical-align: middle;
 }
 
+/* short comment below each chart */
+.comment {
+  font-size: 15px;
+  color: #333;
+  border-left: 3px solid #1f3b63;
+  padding-left: 12px;
+  margin: 16px 0 8px;
+}
+
 .note {
   font-size: 13px;
   color: #595959;
