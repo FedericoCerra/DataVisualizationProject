@@ -172,6 +172,253 @@ h2 {
   font-weight: bold;
 }
 
+/* ---------- section 3: line chart ---------- */
+.no-data-band {
+  fill: #f2f2f2;
+}
+
+.no-data-label {
+  font-size: 11px;
+  fill: #777;
+}
+
+.country-line {
+  fill: none;
+  stroke: #c8c8c8;
+  stroke-width: 1.2;
+}
+
+.country-line.gap {
+  stroke-dasharray: 3 3;
+}
+
+.series.eu .country-line {
+  stroke: #f28e2b;
+  stroke-width: 3;
+}
+
+.series.italy .country-line {
+  stroke: #3274b8;
+  stroke-width: 3;
+}
+
+/* while the mouse is on the chart, the other lines fade */
+.hovering .series .country-line {
+  stroke-opacity: 0.35;
+}
+
+.hovering .series.active .country-line {
+  stroke: #1f3b63;
+  stroke-width: 3;
+  stroke-opacity: 1;
+}
+
+.point {
+  display: none;
+}
+
+.series.eu .point,
+.series.italy .point,
+.series.active .point {
+  display: inline;
+}
+
+.series.eu .point {
+  fill: #f28e2b;
+}
+
+.series.italy .point {
+  fill: #3274b8;
+}
+
+.hovering .series.active .point {
+  fill: #1f3b63;
+}
+
+.hover-area {
+  fill: transparent;
+  cursor: crosshair;
+}
+
+.end-label {
+  font-size: 12px;
+  fill: #595959;
+}
+
+.end-label.eu {
+  fill: #c0660f;
+  font-weight: bold;
+}
+
+.end-label.italy {
+  fill: #3274b8;
+  font-weight: bold;
+}
+
+.end-label.hidden {
+  display: none;
+}
+
+.hover-label {
+  font-size: 13px;
+  font-weight: bold;
+  fill: #1f3b63;
+}
+
+/* ---------- section 3: boxplot ---------- */
+.box {
+  fill: #eef3f9;
+  stroke: #595959;
+}
+
+.whisker {
+  stroke: #595959;
+}
+
+.median-line {
+  stroke: #222;
+  stroke-width: 3;
+}
+
+.stat-label {
+  font-size: 12px;
+  fill: #222;
+}
+
+.dot {
+  fill: #8c8c8c;
+  fill-opacity: 0.6;
+}
+
+.dot.denmark,
+.dot.romania {
+  fill-opacity: 1;
+  stroke: white;
+  stroke-width: 1.5;
+}
+
+.dot.denmark {
+  fill: #3274b8;
+}
+
+.dot.romania {
+  fill: #b2182b;
+}
+
+.legend-color.denmark {
+  background: #3274b8;
+  border-radius: 50%;
+}
+
+.legend-color.romania {
+  background: #b2182b;
+  border-radius: 50%;
+}
+
+.legend-color.other {
+  background: #8c8c8c;
+  border-radius: 50%;
+}
+
+.legend-line {
+  display: inline-block;
+  width: 18px;
+  height: 3px;
+  background: #222;
+  margin-right: 5px;
+  vertical-align: middle;
+}
+
+/* ---------- section 3: ridgeline ---------- */
+.grid .minor {
+  stroke: #f0f0f0;
+}
+
+.grid .major {
+  stroke: #dddddd;
+}
+
+.ridge-axis text {
+  font-size: 13px;
+  fill: #444;
+}
+
+.ridge-axis .domain {
+  display: none;
+}
+
+.axis-title {
+  font-size: 13px;
+  fill: #595959;
+}
+
+.extreme-label {
+  font-size: 11px;
+  fill: #595959;
+}
+
+.legend-line.dashed {
+  background: none;
+  border-top: 2px dashed #222;
+  height: 0;
+}
+
+.legend-tick {
+  display: inline-block;
+  width: 2px;
+  height: 12px;
+  background: #1f3b63;
+  margin: 0 7px 0 4px;
+  vertical-align: middle;
+}
+
+.ridge {
+  stroke: #1f3b63;
+  stroke-width: 1.5;
+}
+
+.ridge.y2021 {
+  fill: #c6dbef;
+}
+
+.ridge.y2023 {
+  fill: #9ecae1;
+}
+
+.ridge.y2024 {
+  fill: #6baed6;
+}
+
+.ridge.y2025 {
+  fill: #3274b8;
+}
+
+.ridge-baseline {
+  stroke: #999;
+}
+
+.ridge-median {
+  stroke: #222;
+  stroke-width: 2;
+  stroke-dasharray: 4 2;
+}
+
+.ridge-tick {
+  stroke: #1f3b63;
+  stroke-width: 1.5;
+}
+
+.ridge-year {
+  font-size: 16px;
+  font-weight: bold;
+  fill: #222;
+}
+
+.ridge-stat {
+  font-size: 12px;
+  fill: #595959;
+}
+
 /* ---------- Italy section (full-width band) ---------- */
 #italy {
   background-color: #eef3f9;

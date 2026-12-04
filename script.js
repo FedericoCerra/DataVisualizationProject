@@ -134,12 +134,43 @@ Promise.all([
     eu: +barrierRows.find(d => d.indic_is === code && d.geo === "EU27_2020").OBS_VALUE
   })).sort((a, b) => b.eu - a.eu);
 
+  // ---------- Section 3: data for the time and distribution charts ----------
+  const years = ["2021", "2023", "2024", "2025"];
+  const memberStates = Object.keys(countryNames).filter(geo => geo !== "EU27_2020");
+
+  // Chart 7: one series per country (all companies, 10+ employees)
+  const lineData = Object.keys(countryNames).map(geo => ({
+    geo: geo,
+    country: countryNames[geo],
+    values: years.map(year => ({ year: +year, value: getSizeValue(geo, "GE10", year) }))
+  }));
+
+  // Chart 8: the 27 countries for each company size, 2025
+  const boxSizes = [
+    { code: "10-49", label: "Small (10–49)" },
+    { code: "50-249", label: "Medium (50–249)" },
+    { code: "GE250", label: "Large (250+)" }
+  ];
+  const boxData = boxSizes.map(s => ({
+    label: s.label,
+    values: memberStates.map(geo => ({ geo: geo, country: countryNames[geo], value: getSizeValue(geo, s.code, "2025") }))
+  }));
+
+  // Chart 9: the 27 countries for each year
+  const ridgeData = years.map(year => ({
+    year: year,
+    values: memberStates.map(geo => ({ country: countryNames[geo], value: getSizeValue(geo, "GE10", year) }))
+  }));
+
   drawBarChart(countryData);
   drawBarriersChart(barriersData);
   drawGroupedBarChart(sizeData);
   drawHeatmap(heatmapData, countryData.map(d => d.country), sectorCodes.map(c => sectorNames[c]));
   drawStackedChart(techData);
   drawWaffleChart(yearData);
+  drawLineChart(lineData);
+  drawBoxplot(boxData);
+  drawRidgeline(ridgeData);
 });
 
 // ============================================================
@@ -418,6 +449,366 @@ function drawBarriersChart(data) {
     .text(d => Math.round(d.value));
 
   makeLegend("#barriers-legend", ["Italy", "EU-27"], [mainColor, highlightColor]);
+}
+
+// ============================================================
+// CHART 7 - LINE CHART (one line per country, 2021-2025)
+// ============================================================
+function drawLineChart(data) {
+  const margin = { top: 20, right: 110, bottom: 30, left: 50 };
+  const width = 800 - margin.left - margin.right;
+  const height = 420 - margin.top - margin.bottom;
+
+  const root = d3.select("#line-chart")
+    .append("svg")
+    .attr("viewBox", "0 0 800 420");
+  const svg = root.append("g")
+    .attr("transform", `translate(${margin.left},${margin.top})`);
+
+  const x = d3.scaleLinear().domain([2021, 2025]).range([0, width]);
+  const y = d3.scaleLinear().domain([0, 45]).range([height, 0]);
+
+  // grey band for the missing year
+  svg.append("rect")
+    .attr("class", "no-data-band")
+    .attr("x", x(2021.6))
+    .attr("width", x(2022.4) - x(2021.6))
+    .attr("y", 0)
+    .attr("height", height);
+  svg.append("text")
+    .attr("class", "no-data-label")
+    .attr("x", x(2022))
+    .attr("y", 14)
+    .attr("text-anchor", "middle")
+    .text("no data 2022");
+
+  svg.append("g").attr("transform", `translate(0,${height})`)
+    .call(d3.axisBottom(x).tickValues([2021, 2023, 2024, 2025]).tickFormat(d3.format("d")));
+  svg.append("g").call(d3.axisLeft(y).tickFormat(d => d + "%"));
+
+  const line = d3.line().x(d => x(d.year)).y(d => y(d.value));
+
+  // draw the grey countries first, then the EU and Italy on top
+  const order = d => d.geo === "IT" ? 2 : d.geo === "EU27_2020" ? 1 : 0;
+  const sorted = data.slice().sort((a, b) => order(a) - order(b));
+
+  const series = svg.selectAll(".series")
+    .data(sorted)
+    .join("g")
+    .attr("class", d => "series" + (d.geo === "IT" ? " italy" : d.geo === "EU27_2020" ? " eu" : ""));
+
+  // dotted segment 2021-2023 (no survey in 2022), solid line 2023-2025
+  series.append("path")
+    .attr("class", "country-line gap")
+    .attr("d", d => line(d.values.slice(0, 2)));
+  series.append("path")
+    .attr("class", "country-line")
+    .attr("d", d => line(d.values.slice(1)));
+
+  // points for the EU and Italy (and for the country under the mouse)
+  series.selectAll(".point")
+    .data(d => d.values)
+    .join("circle")
+    .attr("class", "point")
+    .attr("cx", d => x(d.year))
+    .attr("cy", d => y(d.value))
+    .attr("r", 4);
+
+  // labels at the end of a few lines
+  const labelled = { EU27_2020: "EU-27", IT: "Italy", DK: "Denmark", RO: "Romania" };
+  const endLabels = svg.selectAll(".end-label")
+    .data(data.filter(d => labelled[d.geo]))
+    .join("text")
+    .attr("class", d => "end-label" + (d.geo === "IT" ? " italy" : d.geo === "EU27_2020" ? " eu" : ""))
+    .attr("x", x(2025) + 8)
+    .attr("y", d => y(d.values[3].value) + 4)
+    .text(d => labelled[d.geo]);
+
+  // name of the country under the mouse, at the end of its line
+  const hoverLabel = svg.append("text")
+    .attr("class", "hover-label")
+    .attr("x", x(2025) + 8);
+
+  // value of a series at any point in time (straight line between two surveys)
+  function valueAt(d, year) {
+    const v = d.values;
+    for (let i = 0; i < v.length - 1; i++) {
+      if (year <= v[i + 1].year) {
+        const t = (year - v[i].year) / (v[i + 1].year - v[i].year);
+        return v[i].value + t * (v[i + 1].value - v[i].value);
+      }
+    }
+    return v[v.length - 1].value;
+  }
+
+  // invisible rectangle over the chart: the mouse highlights the closest line
+  svg.append("rect")
+    .attr("class", "hover-area")
+    .attr("width", width)
+    .attr("height", height)
+    .on("mousemove", function (event) {
+      const [mx, my] = d3.pointer(event);
+      const year = Math.max(2021, Math.min(2025, x.invert(mx)));
+      const closest = d3.least(data, d => Math.abs(y(valueAt(d, year)) - my));
+
+      root.classed("hovering", true);
+      series.classed("active", d => d === closest);
+      series.filter(d => d === closest).raise();
+      endLabels.classed("hidden", d => d === closest);
+      hoverLabel
+        .attr("y", y(closest.values[3].value) + 4)
+        .text(closest.country);
+
+      showTooltip(event, `<b>${closest.country}</b><br>` +
+        closest.values.map(v => `${v.year}: ${v.value.toFixed(1)}%`).join("<br>"));
+    })
+    .on("mouseleave", () => {
+      root.classed("hovering", false);
+      series.classed("active", false);
+      endLabels.classed("hidden", false);
+      hoverLabel.text("");
+      hideTooltip();
+    });
+
+  makeLegend("#line-legend", ["Italy", "EU-27", "Other EU countries"], [mainColor, highlightColor, "#c8c8c8"]);
+}
+
+// ============================================================
+// CHART 8 - BOXPLOT + JITTER (27 countries by company size, 2025)
+// ============================================================
+function drawBoxplot(data) {
+  const margin = { top: 20, right: 20, bottom: 40, left: 50 };
+  const width = 800 - margin.left - margin.right;
+  const height = 440 - margin.top - margin.bottom;
+
+  const svg = d3.select("#boxplot-chart")
+    .append("svg")
+    .attr("viewBox", "0 0 800 440")
+    .append("g")
+    .attr("transform", `translate(${margin.left},${margin.top})`);
+
+  const x = d3.scaleBand().domain(data.map(d => d.label)).range([0, width]).padding(0.25);
+  const y = d3.scaleLinear().domain([0, 85]).range([height, 0]);
+
+  svg.append("g").attr("transform", `translate(0,${height})`).call(d3.axisBottom(x));
+  svg.append("g").call(d3.axisLeft(y).tickFormat(d => d + "%"));
+
+  const boxWidth = x.bandwidth() * 0.45;
+  const random = d3.randomUniform.source(d3.randomLcg(42))(-1, 1); // same jitter at every reload
+  const highlighted = { DK: "Denmark", RO: "Romania" };
+
+  data.forEach(group => {
+    const values = group.values.map(d => d.value).sort(d3.ascending);
+    const stats = {
+      min: values[0],
+      q1: d3.quantile(values, 0.25),
+      median: d3.quantile(values, 0.5),
+      q3: d3.quantile(values, 0.75),
+      max: values[values.length - 1]
+    };
+    const center = x(group.label) + x.bandwidth() / 2;
+    const left = center - boxWidth / 2;
+    const right = center + boxWidth / 2;
+    const g = svg.append("g");
+
+    // whisker from the lowest to the highest country
+    g.append("line")
+      .attr("class", "whisker")
+      .attr("x1", center).attr("x2", center)
+      .attr("y1", y(stats.min)).attr("y2", y(stats.max));
+    [stats.min, stats.max].forEach(v => {
+      g.append("line")
+        .attr("class", "whisker")
+        .attr("x1", center - boxWidth / 4).attr("x2", center + boxWidth / 4)
+        .attr("y1", y(v)).attr("y2", y(v));
+    });
+
+    // box from the first to the third quartile
+    g.append("rect")
+      .attr("class", "box")
+      .attr("x", left)
+      .attr("width", boxWidth)
+      .attr("y", y(stats.q3))
+      .attr("height", y(stats.q1) - y(stats.q3))
+      .on("mousemove", event => showTooltip(event,
+        `<b>${group.label}</b><br>Highest country: ${stats.max.toFixed(1)}%<br>Third quartile: ${stats.q3.toFixed(1)}%<br>` +
+        `Median country: ${stats.median.toFixed(1)}%<br>First quartile: ${stats.q1.toFixed(1)}%<br>` +
+        `Lowest country: ${stats.min.toFixed(1)}%`))
+      .on("mouseout", hideTooltip);
+
+    // median of the 27 countries (black line)
+    g.append("line")
+      .attr("class", "median-line")
+      .attr("x1", left).attr("x2", right)
+      .attr("y1", y(stats.median)).attr("y2", y(stats.median));
+    g.append("text")
+      .attr("class", "stat-label")
+      .attr("x", left - 8)
+      .attr("y", y(stats.median) + 4)
+      .attr("text-anchor", "end")
+      .text(`median ${stats.median.toFixed(1)}%`);
+
+    // one dot per country; the highlighted countries are drawn last, on top
+    const dots = group.values.slice().sort((a, b) => !!highlighted[a.geo] - !!highlighted[b.geo]);
+    g.selectAll(".dot")
+      .data(dots)
+      .join("circle")
+      .attr("class", d => "dot" + (d.geo === "DK" ? " denmark" : d.geo === "RO" ? " romania" : ""))
+      .attr("cx", d => highlighted[d.geo] ? center : center + random() * boxWidth * 0.4)
+      .attr("cy", d => y(d.value))
+      .attr("r", d => highlighted[d.geo] ? 7 : 4.5)
+      .on("mousemove", (event, d) => showTooltip(event, `<b>${d.country}</b><br>${group.label}: ${d.value.toFixed(1)}%`))
+      .on("mouseout", hideTooltip);
+  });
+
+  // legend
+  const legend = d3.select("#boxplot-legend");
+  [["Denmark", "legend-color denmark"], ["Romania", "legend-color romania"], ["Other EU countries", "legend-color other"]]
+    .forEach(([label, cls]) => {
+      const item = legend.append("span").attr("class", "legend-item");
+      item.append("span").attr("class", cls);
+      item.append("span").text(label);
+    });
+}
+
+// ============================================================
+// CHART 9 - RIDGELINE PLOT (distribution of the countries, by year)
+// ============================================================
+function drawRidgeline(data) {
+  const margin = { top: 30, right: 40, bottom: 75, left: 120 };
+  const width = 800 - margin.left - margin.right;
+  const rowHeight = 110;
+  const height = rowHeight * data.length;
+
+  const svg = d3.select("#ridgeline-chart")
+    .append("svg")
+    .attr("viewBox", `0 0 800 ${height + margin.top + margin.bottom}`)
+    .append("g")
+    .attr("transform", `translate(${margin.left},${margin.top})`);
+
+  const x = d3.scaleLinear().domain([0, 45]).range([0, width]);
+
+  // vertical grid: a line every 5%, darker every 10%
+  svg.append("g")
+    .attr("class", "grid")
+    .selectAll("line")
+    .data(d3.range(0, 46, 5))
+    .join("line")
+    .attr("class", d => d % 10 === 0 ? "major" : "minor")
+    .attr("x1", d => x(d)).attr("x2", d => x(d))
+    .attr("y1", -10).attr("y2", height + 14);
+
+  // the same axis on top and at the bottom, so it is readable from every row
+  const axisFormat = d => d + "%";
+  svg.append("g")
+    .attr("class", "ridge-axis")
+    .attr("transform", `translate(0,${height + 14})`)
+    .call(d3.axisBottom(x).tickValues(d3.range(0, 46, 5)).tickFormat(axisFormat).tickSize(6));
+  svg.append("g")
+    .attr("class", "ridge-axis")
+    .attr("transform", "translate(0,-10)")
+    .call(d3.axisTop(x).tickValues(d3.range(0, 46, 10)).tickFormat(axisFormat).tickSize(4));
+
+  svg.append("text")
+    .attr("class", "axis-title")
+    .attr("x", width / 2)
+    .attr("y", height + 60)
+    .attr("text-anchor", "middle")
+    .text("Share of enterprises using AI in each country (%)");
+
+  // kernel density estimate with a Gaussian kernel
+  const bandwidth = 3;
+  const kernel = u => Math.exp(-0.5 * u * u) / Math.sqrt(2 * Math.PI);
+  const points = d3.range(0, 45.5, 0.5);
+  data.forEach(d => {
+    const values = d.values.map(v => v.value).sort(d3.ascending);
+    d.density = points.map(p => [p, d3.mean(values, v => kernel((p - v) / bandwidth)) / bandwidth]);
+    d.median = d3.quantile(values, 0.5);
+    d.q1 = d3.quantile(values, 0.25);
+    d.q3 = d3.quantile(values, 0.75);
+    d.lowest = d3.least(d.values, v => v.value);
+    d.highest = d3.greatest(d.values, v => v.value);
+  });
+
+  // same height scale for all years, so the curves can be compared; no overlap between rows
+  const maxDensity = d3.max(data, d => d3.max(d.density, p => p[1]));
+  const h = d3.scaleLinear().domain([0, maxDensity]).range([0, rowHeight - 40]);
+
+  const area = d3.area()
+    .curve(d3.curveBasis)
+    .x(p => x(p[0]))
+    .y0(0)
+    .y1(p => -h(p[1]));
+
+  const rows = svg.selectAll(".ridge-row")
+    .data(data)
+    .join("g")
+    .attr("transform", (d, i) => `translate(0,${(i + 1) * rowHeight - 22})`);
+
+  rows.append("path")
+    .attr("class", d => "ridge y" + d.year)
+    .attr("d", d => area(d.density))
+    .on("mousemove", (event, d) => showTooltip(event,
+      `<b>${d.year}</b><br>Median country: ${d.median.toFixed(1)}%<br>` +
+      `Middle half of the countries: ${d.q1.toFixed(1)}% – ${d.q3.toFixed(1)}%`))
+    .on("mouseout", hideTooltip);
+
+  rows.append("line")
+    .attr("class", "ridge-baseline")
+    .attr("x1", 0).attr("x2", width);
+
+  // median of the countries
+  rows.append("line")
+    .attr("class", "ridge-median")
+    .attr("x1", d => x(d.median)).attr("x2", d => x(d.median))
+    .attr("y1", 0).attr("y2", d => -h(d.density[Math.round(d.median * 2)][1]));
+
+  // one small tick for each country
+  rows.selectAll(".ridge-tick")
+    .data(d => d.values.map(v => ({ year: d.year, country: v.country, value: v.value })))
+    .join("line")
+    .attr("class", "ridge-tick")
+    .attr("x1", v => x(v.value)).attr("x2", v => x(v.value))
+    .attr("y1", 1).attr("y2", 11)
+    .on("mousemove", (event, v) => showTooltip(event, `<b>${v.country}</b><br>${v.year}: ${v.value.toFixed(1)}%`))
+    .on("mouseout", hideTooltip);
+
+  // name of the lowest and the highest country, centred under their tick
+  rows.append("text")
+    .attr("class", "extreme-label")
+    .attr("x", d => x(d.lowest.value))
+    .attr("y", 24)
+    .attr("text-anchor", "middle")
+    .text(d => `${d.lowest.country} ${d.lowest.value.toFixed(1)}%`);
+  rows.append("text")
+    .attr("class", "extreme-label")
+    .attr("x", d => x(d.highest.value))
+    .attr("y", 24)
+    .attr("text-anchor", "middle")
+    .text(d => `${d.highest.country} ${d.highest.value.toFixed(1)}%`);
+
+  // year and median on the left
+  rows.append("text")
+    .attr("class", "ridge-year")
+    .attr("x", -14)
+    .attr("y", -24)
+    .attr("text-anchor", "end")
+    .text(d => d.year);
+  rows.append("text")
+    .attr("class", "ridge-stat")
+    .attr("x", -14)
+    .attr("y", -6)
+    .attr("text-anchor", "end")
+    .text(d => `median ${d.median.toFixed(1)}%`);
+
+  // legend
+  const legend = d3.select("#ridgeline-legend");
+  [["legend-line dashed", "Median country"], ["legend-tick", "One country"]]
+    .forEach(([cls, label]) => {
+      const item = legend.append("span").attr("class", "legend-item");
+      item.append("span").attr("class", cls);
+      item.append("span").text(label);
+    });
 }
 
 // ============================================================

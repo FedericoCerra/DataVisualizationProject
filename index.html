@@ -115,7 +115,7 @@
       </div>
 
       <!-- Chart 5: waffle chart -->
-      <div class="chart-box" id="over-time">
+      <div class="chart-box" id="waffle">
         <h3>From 8 to 20 companies out of 100 in four years</h3>
         <p class="chart-description">Out of 100 EU enterprises, how many use at least one AI technology</p>
         <div id="waffle-legend"></div>
@@ -128,12 +128,73 @@
       </div>
     </section>
 
+    <!-- SECTION 3: TIME AND DISTRIBUTIONS -->
+    <section id="over-time">
+      <h2>3. AI adoption over time</h2>
+      <p class="section-subtitle">How adoption grew between 2021 and 2025, and how the differences between countries changed</p>
+      <p>
+        In this section we use the four years available in the Eurostat survey (2021, 2023, 2024 and 2025).
+        The first chart follows each country over time. The other two show how the 27 EU countries are
+        <b>distributed</b>: by company size in 2025, and year by year. Move the mouse over the charts to see the
+        exact values.
+      </p>
+
+      <!-- Chart 7: line chart -->
+      <div class="chart-box">
+        <h3>Every country grew after 2023, but at very different speeds</h3>
+        <p class="chart-description">Enterprises using AI by country, 2021–2025 (%). Move the mouse over the chart: the closest country is highlighted and its name appears at the end of the line.</p>
+        <div id="line-legend"></div>
+        <div id="line-chart"></div>
+        <p class="comment">
+          Between 2023 and 2025 adoption grew in all 27 countries, and the EU average went from 8.1% to 19.9%.
+          Italy follows the same path but always stays below the EU line: the gap was about 5 points in 2024 and
+          3.5 points in 2025.
+        </p>
+        <p class="note">
+          Dotted lines: there was no survey in 2022 and some questions changed after 2021, so 2021 is not fully
+          comparable with the following years. This is why six countries, including Italy and Denmark, seem to
+          go down between 2021 and 2023.
+        </p>
+      </div>
+
+      <!-- Chart 8: boxplot + jitter -->
+      <div class="chart-box">
+        <h3>Company size matters, but the country matters too</h3>
+        <p class="chart-description">Distribution of the 27 EU countries by company size, 2025 (%). Each dot is a country. Denmark and Romania are highlighted. The box contains the middle half of the countries and the black line is the median country.</p>
+        <div id="boxplot-legend"></div>
+        <div id="boxplot-chart"></div>
+        <p class="comment">
+          The median country goes from 16.8% for small companies to 53.1% for large ones. But the differences between
+          countries are huge: Denmark is first for small and medium companies, Romania is last for every size, and in
+          Romania, Bulgaria and Cyprus even large companies use AI less than small Danish companies (37.5%).
+        </p>
+        <p class="note">The whiskers go from the lowest to the highest country; dots are spread horizontally only to avoid overlaps.</p>
+      </div>
+
+      <!-- Chart 9: ridgeline plot -->
+      <div class="chart-box">
+        <h3>The gap between countries is getting wider</h3>
+        <p class="chart-description">Distribution of the 27 EU countries by share of enterprises using AI, by year (%). Each curve shows where the countries are concentrated: the higher the curve, the more countries have that value. Under each curve, the small ticks are the single countries, with the lowest and the highest one named.</p>
+        <div id="ridgeline-legend"></div>
+        <div id="ridgeline-chart"></div>
+        <p class="comment">
+          In 2021 the middle half of the countries was between 3.5% and 10%; in 2025 it is spread between 12% and 28%.
+          In 2025 the curve also has two peaks: a group of seven countries (the Nordic countries, Benelux and Austria)
+          is clearly ahead of the others, with values above 29%.
+        </p>
+        <p class="note">
+          The curves are smoothed with a kernel density estimate (Gaussian kernel, bandwidth 3 points). With only
+          27 countries per year, the exact shape of the curves depends on this choice.
+        </p>
+      </div>
+    </section>
+
   </div>
 
-  <!-- SECTION 3: FOCUS ON ITALY (full-width band) -->
+  <!-- SECTION 4: FOCUS ON ITALY (full-width band) -->
   <section id="italy">
     <div class="container">
-      <h2>3. Focus on Italy</h2>
+      <h2>4. Focus on Italy</h2>
       <p class="section-subtitle">Why are Italian companies behind the EU average?</p>
       <p>
         In 2025, 16.4% of Italian enterprises used AI, compared to 20% in the EU. Italy is behind for
