@@ -419,6 +419,97 @@ h2 {
   fill: #595959;
 }
 
+/* ---------- section 4: map ---------- */
+.graticule {
+  fill: none;
+  stroke: #e3e3e3;
+  stroke-width: 0.5;
+}
+
+.country {
+  stroke: white;
+  stroke-width: 0.7;
+}
+
+.country.non-member {
+  fill: #e6e6e6;
+}
+
+.country.member {
+  cursor: pointer;
+}
+
+.hover-outline {
+  fill: none;
+  stroke: #222;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.malta-ring {
+  fill: none;
+  stroke: #222;
+  stroke-width: 1;
+}
+
+.inset-line {
+  stroke: #222;
+  stroke-width: 1;
+}
+
+.inset-box {
+  fill: white;
+  stroke: #999;
+}
+
+.inset-label {
+  font-size: 11px;
+  fill: #444;
+}
+
+.malta-inset {
+  stroke: #222;
+  stroke-width: 0.8;
+}
+
+.malta-inset.hovered {
+  stroke-width: 2;
+}
+
+#map-years {
+  margin-bottom: 10px;
+}
+
+.year-button {
+  font-family: inherit;
+  font-size: 14px;
+  padding: 5px 14px;
+  margin-right: 6px;
+  border: 1px solid #1f3b63;
+  border-radius: 16px;
+  background: white;
+  color: #1f3b63;
+  cursor: pointer;
+}
+
+.year-button:hover {
+  background: #eef3f9;
+}
+
+.year-button.selected {
+  background: #1f3b63;
+  color: white;
+}
+
+.map-class.c0 { background: #c6dbef; }
+.map-class.c1 { background: #9ecae1; }
+.map-class.c2 { background: #6baed6; }
+.map-class.c3 { background: #4292c6; }
+.map-class.c4 { background: #2171b5; }
+.map-class.c5 { background: #084594; }
+.map-class.no-data { background: #e6e6e6; }
+
 /* ---------- Italy section (full-width band) ---------- */
 #italy {
   background-color: #eef3f9;

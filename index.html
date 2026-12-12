@@ -26,6 +26,7 @@
       <a href="#company-size">Company size</a>
       <a href="#sectors">Sectors</a>
       <a href="#over-time">Over time</a>
+      <a href="#map">Map</a>
       <a href="#italy" class="nav-italy">Focus on Italy</a>
     </div>
   </nav>
@@ -189,12 +190,43 @@
       </div>
     </section>
 
+    <!-- SECTION 4: MAP -->
+    <section id="map">
+      <h2>4. AI adoption on the map</h2>
+      <p class="section-subtitle">Where in Europe companies use AI the most</p>
+      <p>
+        The map shows the share of enterprises using AI in each EU country. Countries outside the EU are in grey,
+        because the Eurostat survey covers only the 27 member states. Use the buttons to change the year and move
+        the mouse over a country to see its value and its rank.
+      </p>
+
+      <!-- Chart 10: choropleth map -->
+      <div class="chart-box">
+        <h3>A clear divide between the north-west and the south-east</h3>
+        <p class="chart-description">Enterprises using AI by country (%).</p>
+        <div id="map-years"></div>
+        <div id="map-legend"></div>
+        <div id="map-chart"></div>
+        <p class="comment">
+          In 2025 the darkest countries are the Nordic countries and Benelux, all above 30%, while the lightest are
+          in the south-east (Romania, Bulgaria, Greece and Cyprus) and Poland, all below 10%. Moving from 2021 to 2025
+          the whole map gets darker, but the north-west to south-east divide stays the same.
+        </p>
+        <p class="note">
+          Projection: Lambert azimuthal equal-area centred on Europe (10°E, 52°N), the same projection used by
+          Eurostat. It keeps the areas of the countries in proportion, which is important in a choropleth map:
+          with a Mercator projection the northern countries would look much bigger than they are. Malta is too small
+          to see, so it is also shown enlarged in a box below its real position. Borders: Natural Earth (1:50m; Malta 1:10m).
+        </p>
+      </div>
+    </section>
+
   </div>
 
-  <!-- SECTION 4: FOCUS ON ITALY (full-width band) -->
+  <!-- SECTION 5: FOCUS ON ITALY (full-width band) -->
   <section id="italy">
     <div class="container">
-      <h2>4. Focus on Italy</h2>
+      <h2>5. Focus on Italy</h2>
       <p class="section-subtitle">Why are Italian companies behind the EU average?</p>
       <p>
         In 2025, 16.4% of Italian enterprises used AI, compared to 20% in the EU. Italy is behind for

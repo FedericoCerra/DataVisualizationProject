@@ -49,8 +49,9 @@ const greyColor = "#cccccc";      // "no AI" / empty
 Promise.all([
   d3.csv("data/ai_by_size.csv"),
   d3.csv("data/ai_by_sector.csv"),
-  d3.csv("data/ai_barriers.csv")
-]).then(([sizeRows, sectorRows, barrierRows]) => {
+  d3.csv("data/ai_barriers.csv"),
+  d3.json("data/europe.geojson")
+]).then(([sizeRows, sectorRows, barrierRows, europe]) => {
 
   // convert the values to numbers (empty value = data not available)
   sizeRows.forEach(d => d.value = d.OBS_VALUE === "" ? null : +d.OBS_VALUE);
@@ -171,6 +172,14 @@ Promise.all([
   drawLineChart(lineData);
   drawBoxplot(boxData);
   drawRidgeline(ridgeData);
+
+  // Chart 10: map, value of every EU country for every year
+  const mapValues = {};
+  years.forEach(year => {
+    mapValues[year] = {};
+    memberStates.forEach(geo => mapValues[year][geo] = getSizeValue(geo, "GE10", year));
+  });
+  drawMap(europe, mapValues, years, memberStates);
 });
 
 // ============================================================
@@ -809,6 +818,151 @@ function drawRidgeline(data) {
       item.append("span").attr("class", cls);
       item.append("span").text(label);
     });
+}
+
+// ============================================================
+// CHART 10 - CHOROPLETH MAP (Lambert azimuthal equal-area projection)
+// ============================================================
+function drawMap(europe, values, years, memberStates) {
+  const width = 800;
+  const height = 715; // extra space at the bottom for the Malta inset
+
+  const svg = d3.select("#map-chart")
+    .append("svg")
+    .attr("viewBox", `0 0 ${width} ${height}`);
+
+  // Lambert azimuthal equal-area centred on Europe (10°E, 52°N): the projection used by
+  // Eurostat (EPSG:3035). It keeps areas in proportion, which matters in a choropleth.
+  const isMember = f => memberStates.includes(dataCode(f));
+  const projection = d3.geoAzimuthalEqualArea()
+    .rotate([-10, -52])
+    .fitExtent([[10, 10], [width - 10, 630]],
+      { type: "FeatureCollection", features: europe.features.filter(isMember) })
+    .clipExtent([[0, 0], [width, height]]);
+  const path = d3.geoPath(projection);
+
+  // classes of 5 points (wider at the top), the same for every year so the years can be compared
+  const thresholds = [5, 10, 15, 20, 30];
+  const color = d3.scaleThreshold()
+    .domain(thresholds)
+    .range(["#c6dbef", "#9ecae1", "#6baed6", "#4292c6", "#2171b5", "#084594"]);
+
+  // Åland belongs to Finland
+  function dataCode(f) {
+    return f.properties.id === "AX" ? "FI" : f.properties.id;
+  }
+
+  // graticule (lines of latitude and longitude) to show the projection
+  svg.append("path")
+    .attr("class", "graticule")
+    .attr("d", path(d3.geoGraticule().step([10, 10])()));
+
+  const countries = svg.append("g")
+    .selectAll("path")
+    .data(europe.features)
+    .join("path")
+    .attr("class", d => "country" + (isMember(d) ? " member" : " non-member"))
+    .attr("d", path);
+
+  // Malta is too small to see: a ring marks where it is and an inset shows it enlarged,
+  // with the same projection, so its real shape is kept
+  const malta = europe.features.find(f => f.properties.id === "MT");
+  const [mx, my] = path.centroid(malta);
+  const box = { x: mx - 45, y: 650, w: 90, h: 58 };
+
+  svg.append("circle")
+    .attr("class", "malta-ring")
+    .attr("cx", mx)
+    .attr("cy", my)
+    .attr("r", 8);
+  svg.append("line")
+    .attr("class", "inset-line")
+    .attr("x1", mx).attr("y1", my + 8)
+    .attr("x2", mx).attr("y2", box.y);
+  svg.append("rect")
+    .attr("class", "inset-box")
+    .attr("x", box.x).attr("y", box.y)
+    .attr("width", box.w).attr("height", box.h);
+  svg.append("text")
+    .attr("class", "inset-label")
+    .attr("x", box.x + 6)
+    .attr("y", box.y + 13)
+    .text("Malta (enlarged)");
+
+  const insetProjection = d3.geoAzimuthalEqualArea()
+    .rotate([-10, -52])
+    .fitExtent([[box.x + 10, box.y + 18], [box.x + box.w - 10, box.y + box.h - 6]], malta);
+  const maltaInset = svg.append("path")
+    .datum(malta)
+    .attr("class", "country member malta-inset")
+    .attr("d", d3.geoPath(insetProjection));
+
+  // outline of the country under the mouse, drawn on top of all the borders
+  const hoverOutline = svg.append("path")
+    .attr("class", "hover-outline");
+
+  function highlight(code) {
+    const parts = europe.features.filter(f => dataCode(f) === code);
+    hoverOutline.attr("d", path({ type: "FeatureCollection", features: parts }));
+    maltaInset.classed("hovered", code === "MT");
+  }
+
+  function clearHighlight() {
+    hoverOutline.attr("d", null);
+    maltaInset.classed("hovered", false);
+  }
+
+  let currentYear = years[years.length - 1];
+
+  function update(year) {
+    currentYear = year;
+    const ranking = memberStates.slice().sort((a, b) => values[year][b] - values[year][a]);
+    svg.selectAll(".member")
+      .attr("fill", d => color(values[year][dataCode(d)]));
+
+    svg.selectAll(".member")
+      .on("mousemove", (event, d) => {
+        const code = dataCode(d);
+        highlight(code);
+        const name = code === "FI" ? "Finland" : d.properties.name;
+        showTooltip(event, `<b>${name}</b><br>${year}: ${values[year][code].toFixed(1)}%<br>` +
+          `Rank ${ranking.indexOf(code) + 1} of 27`);
+      })
+      .on("mouseout", () => {
+        clearHighlight();
+        hideTooltip();
+      });
+
+    d3.selectAll(".year-button").classed("selected", function () { return this.dataset.year === year; });
+  }
+
+  svg.selectAll(".non-member")
+    .on("mousemove", (event, d) => showTooltip(event, `<b>${d.properties.name}</b><br>Not in the EU: no data`))
+    .on("mouseout", hideTooltip);
+
+  // buttons to change the year
+  const buttons = d3.select("#map-years");
+  years.forEach(year => {
+    buttons.append("button")
+      .attr("class", "year-button")
+      .attr("data-year", year)
+      .text(year)
+      .on("click", () => update(year));
+  });
+
+  // legend with the classes
+  const legend = d3.select("#map-legend");
+  const labels = ["below 5%", "5–10%", "10–15%", "15–20%", "20–30%", "30% or more"];
+  labels.forEach((label, i) => {
+    const item = legend.append("span").attr("class", "legend-item");
+    item.append("span").attr("class", "legend-color map-class c" + i);
+    item.append("span").text(label);
+  });
+  const noData = legend.append("span").attr("class", "legend-item");
+  noData.append("span").attr("class", "legend-color map-class no-data");
+  noData.append("span").text("Not in the EU");
+
+  update(currentYear);
 }
 
 // ============================================================
