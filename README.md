@@ -124,6 +124,81 @@ Both datasets report the same last update date on Eurostat: **15 June 2026**. Th
 We will take these limitations into account during the data preparation stage and adapt our visualizations accordingly.
 
 ---
+## 6. Project Evolution and Assignments
+
+The website has been progressively developed throughout the Data Visualization course. Starting from the initial project proposal, new sections and visualizations have been introduced according to the different course assignments.
+
+### Phase 1 – Initial Project Proposal and Homepage
+
+The first phase focused on defining the research objectives, identifying suitable datasets and planning the initial visualizations.
+
+The first version of the website included:
+
+- Project title and subtitle.
+- Introduction to AI adoption in European enterprises.
+- Presentation of the main research question.
+- Definition of the scope of the analysis.
+- Initial website structure and footer.
+- Collection and preparation of Eurostat datasets.
+
+### Phase 2 – Comparing Categories
+
+
+The second assignment focused on comparing categorical data. A new section was introduced to explore differences in AI adoption across European countries, company sizes and economic sectors.
+
+| Required visualization | Implementation |
+|---|---|
+| Bar chart | Ranking of EU countries by AI adoption. |
+| Grouped bar chart | Comparison of AI adoption across company sizes. |
+| Heatmap | Comparison of AI adoption across countries and economic sectors. |
+| 100% stacked bar chart | Distribution of enterprises according to the number of AI technologies used. |
+| Waffle chart | Visual representation of the proportion of enterprises using AI over time. |
+
+All five mandatory visualizations were implemented.
+
+This phase transformed the website from an introductory project into an interactive tool for comparing the different dimensions of AI adoption.
+
+### Phase 3 – Time and Distribution
+
+The third assignment extended the analysis by introducing visualizations of time-dependent phenomena and statistical distributions.
+
+A new section was developed to investigate how AI adoption evolved between 2021 and 2025 and how differences across European countries changed over time.
+
+| Visualization | Requirement | Implementation |
+|---|---|---|
+| Line chart | Mandatory | Evolution of AI adoption over the available survey years. |
+| Boxplot with jitter plot | Mandatory | Distribution of AI adoption rates across company size categories. |
+| Ridgeline plot | Extra | Evolution of the distribution of national AI adoption rates over time. |
+
+Particular attention was paid to the missing observation for 2022 and to the methodological limitations affecting comparisons over time.
+
+The ridgeline plot was implemented as an additional visualization, combining the analysis of time and distribution.
+
+### Phase 4 – Geographical Visualization
+
+The fourth assignment focused on geographical data visualization.
+
+An interactive choropleth map was added to the website to explore the spatial distribution of AI adoption across the EU-27 countries.
+
+The map includes:
+
+- A Lambert azimuthal equal-area projection.
+- Country-level AI adoption rates.
+- Interactive year selection (2021, 2023, 2024 and 2025).
+- A consistent colour scale to support comparisons over time.
+- Interactive tooltips displaying country-specific information.
+- An enlarged inset for Malta.
+
+This phase introduced a geographical perspective, complementing the categorical and temporal analyses developed during the previous assignments.
+
+### Additional Development – Focus on Italy
+
+Beyond the mandatory assignments, the project includes a dedicated section focusing on Italy.
+
+This section combines Eurostat data with findings from the TEHA–Minsait study to provide additional context on AI adoption among Italian enterprises.
+
+A grouped horizontal bar chart compares the main barriers to AI adoption in Italy and the EU.
+
 
 ## How to run
 
